@@ -6,11 +6,14 @@ import (
 	"vault-go/internal/chunker"
 	"vault-go/internal/config"
 	"vault-go/internal/hasher"
+	"vault-go/internal/manifest"
 	"vault-go/internal/objectstore"
 	"vault-go/internal/scanner"
 )
 
 func BackupProcess(bFolder string) error {
+	manifest := manifest.NewManifest()
+
 	repo, err := config.ReadConf()
 	if err != nil {
 		return err
@@ -39,18 +42,36 @@ func BackupProcess(bFolder string) error {
 			return err
 		}
 
+		var chunkHashes []string
 		if err = chunker.ChunkProcess(file, 1024*1024, func(chunk *chunker.Chunk) error {
-			if err = store.Put(hasher.Hash(chunk.Data), chunk.Data); err != nil {
+			hash := hasher.Hash(chunk.Data)
+			if err = store.Put(hash, chunk.Data); err != nil {
 				return err
 			}
+
+			chunkHashes = append(chunkHashes, hash)
+
 			return nil
 		}); err != nil {
+			return err
+		}
+
+		fileManifest, err = manifest.NewFileManifest(entry.Path, entry.Size, chunkHashes)
+		if err != nil {
+			return err
+		}
+
+		if err = manifest.AddFile(fileManifest); err != nil {
 			return err
 		}
 
 		if err = file.Close(); err != nil {
 			return err
 		}
+	}
+
+	if err = manifest.Save(); err != nil {
+		return err
 	}
 
 	return nil

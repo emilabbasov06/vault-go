@@ -29,8 +29,6 @@ func (o *ObjectStore) Put(hash string, data []byte) error {
 	object := hash[2:]
 	objects := filepath.Join(mainDir, "objects", objectFolder)
 
-	fmt.Println(objectFolder, object, mainDir)
-
 	if err = os.MkdirAll(objects, 0755); err != nil {
 		return err
 	}
