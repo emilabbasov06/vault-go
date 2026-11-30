@@ -1,6 +1,14 @@
 package manifest
 
-import "fmt"
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+	"uuid"
+	"vault-go/internal/config"
+)
 
 type FileManifest struct {
 	Path   string   `json:"path"`
@@ -21,11 +29,16 @@ func NewFileManifest(path string, size int64, chunks []string) (*FileManifest, e
 }
 
 type Manifest struct {
-	Files []FileManifest `json:"files"`
+	SnapshotID string         `json:"snapshot_id"`
+	CreatedAt  time.Time      `json:"created_at"`
+	Files      []FileManifest `json:"files"`
 }
 
 func NewManifest() *Manifest {
-	return &Manifest{}
+	return &Manifest{
+		SnapshotID: uuid.NewV7().String(),
+		CreatedAt:  time.Now(),
+	}
 }
 
 func (m *Manifest) AddFile(fileM FileManifest) error {
@@ -38,10 +51,28 @@ func (m *Manifest) AddFile(fileM FileManifest) error {
 	return nil
 }
 
-// creates manifest.json file (it doesn't work yet)
 func (m *Manifest) Save() error {
 	if len(m.Files) == 0 {
 		return fmt.Errorf("manifest inner list is empty")
+	}
+
+	main, err := config.GetMainDir()
+	if err != nil {
+		return err
+	}
+	snapshotPath := filepath.Join(main, "snapshots", m.SnapshotID)
+	if err = os.MkdirAll(snapshotPath, 0755); err != nil {
+		return err
+	}
+
+	data, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+
+	manifestPath := filepath.Join(snapshotPath, "manifest.json")
+	if err = os.WriteFile(manifestPath, data, 0755); err != nil {
+		return err
 	}
 
 	return nil

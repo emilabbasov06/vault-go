@@ -12,7 +12,7 @@ import (
 )
 
 func BackupProcess(bFolder string) error {
-	manifest := manifest.NewManifest()
+	mf := manifest.NewManifest()
 
 	repo, err := config.ReadConf()
 	if err != nil {
@@ -56,12 +56,12 @@ func BackupProcess(bFolder string) error {
 			return err
 		}
 
-		fileManifest, err = manifest.NewFileManifest(entry.Path, entry.Size, chunkHashes)
+		fileManifest, err := manifest.NewFileManifest(entry.Path, entry.Size, chunkHashes)
 		if err != nil {
 			return err
 		}
 
-		if err = manifest.AddFile(fileManifest); err != nil {
+		if err = mf.AddFile(*fileManifest); err != nil {
 			return err
 		}
 
@@ -70,7 +70,7 @@ func BackupProcess(bFolder string) error {
 		}
 	}
 
-	if err = manifest.Save(); err != nil {
+	if err = mf.Save(); err != nil {
 		return err
 	}
 
