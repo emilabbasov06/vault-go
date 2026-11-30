@@ -62,14 +62,6 @@ func (m *Manifest) Save() error {
 		return err
 	}
 
-	home, err := config.GetHomeDir()
-	if err != nil {
-		return err
-	}
-
-	fmt.Println(main)
-	fmt.Println(strings.ReplaceAll(main, home, ""))
-
 	snapshotPath := filepath.Join(main, "snapshots", m.SnapshotID)
 	if err = os.MkdirAll(snapshotPath, 0755); err != nil {
 		return err
