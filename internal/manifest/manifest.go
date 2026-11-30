@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 	"uuid"
 	"vault-go/internal/config"
@@ -60,6 +61,15 @@ func (m *Manifest) Save() error {
 	if err != nil {
 		return err
 	}
+
+	home, err := config.GetHomeDir()
+	if err != nil {
+		return err
+	}
+
+	fmt.Println(main)
+	fmt.Println(strings.ReplaceAll(main, home, ""))
+
 	snapshotPath := filepath.Join(main, "snapshots", m.SnapshotID)
 	if err = os.MkdirAll(snapshotPath, 0755); err != nil {
 		return err
@@ -76,4 +86,12 @@ func (m *Manifest) Save() error {
 	}
 
 	return nil
+}
+
+func Load(path string) (*Manifest, error) {
+	if !strings.Contains(path, "manifest.json") {
+		return nil, fmt.Errorf("'manifest.json' doesn't exist in the provided path")
+	}
+
+	return nil, nil
 }

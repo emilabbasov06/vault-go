@@ -3,6 +3,7 @@ package backup
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"vault-go/internal/chunker"
 	"vault-go/internal/config"
 	"vault-go/internal/hasher"
@@ -56,7 +57,8 @@ func BackupProcess(bFolder string) error {
 			return err
 		}
 
-		fileManifest, err := manifest.NewFileManifest(entry.Path, entry.Size, chunkHashes)
+		entryPath := strings.ReplaceAll(entry.Path, homeDir, "")
+		fileManifest, err := manifest.NewFileManifest(entryPath, entry.Size, chunkHashes)
 		if err != nil {
 			return err
 		}

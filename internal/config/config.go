@@ -34,7 +34,7 @@ VaultGo Backup
 Repository ID: %s
 Version:       %s
 Created At:    %s
-Source:      %s
+Source:        %s
 `
 	return fmt.Sprintf(template, repo.RepositoryID, repo.Version, repo.CreatedAt, repo.Source), nil
 }
