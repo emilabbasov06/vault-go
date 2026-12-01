@@ -28,10 +28,23 @@ func NewFileManifest(path string, size int64, chunks []string) (*FileManifest, e
 	}, nil
 }
 
+type FolderManifest struct {
+	Path string `json:"path"`
+}
+
+func NewFolderManifest(path string) (*FolderManifest, error) {
+	if path == "" {
+		return nil, fmt.Errorf("couldn't create folder manifest")
+	}
+
+	return &FolderManifest{Path: path}, nil
+}
+
 type Manifest struct {
-	SnapshotID string         `json:"snapshot_id"`
-	CreatedAt  time.Time      `json:"created_at"`
-	Files      []FileManifest `json:"files"`
+	SnapshotID string           `json:"snapshot_id"`
+	CreatedAt  time.Time        `json:"created_at"`
+	Files      []FileManifest   `json:"files"`
+	Folders    []FolderManifest `json:"folders"`
 }
 
 func NewManifest() *Manifest {
@@ -49,6 +62,10 @@ func (m *Manifest) AddFile(fileM FileManifest) error {
 	m.Files = append(m.Files, fileM)
 
 	return nil
+}
+
+func (m *Manifest) AddFolder(folderM FolderManifest) {
+	m.Folders = append(m.Folders, folderM)
 }
 
 func (m *Manifest) Save() error {

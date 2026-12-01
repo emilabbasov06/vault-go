@@ -33,10 +33,6 @@ func BackupProcess(bFolder string) error {
 	}
 
 	for _, entry := range entries {
-		if entry.IsDir {
-			continue
-		}
-
 		file, err := os.Open(entry.Path)
 		if err != nil {
 			return err
@@ -60,6 +56,15 @@ func BackupProcess(bFolder string) error {
 		fileManifest, err := manifest.NewFileManifest(entryPath, entry.Size, chunkHashes)
 		if err != nil {
 			return err
+		}
+
+		if entry.IsDir {
+			folderManifest, err := manifest.NewFolderManifest(entry.Path)
+			if err != nil {
+				return err
+			}
+
+			mf.AddFolder(*folderManifest)
 		}
 
 		if err = mf.AddFile(*fileManifest); err != nil {

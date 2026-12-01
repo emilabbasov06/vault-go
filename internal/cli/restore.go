@@ -16,7 +16,12 @@ var restoreCmd = &cobra.Command{
 			return fmt.Errorf("didn't provide version of snapshot")
 		}
 
-		if err := restore.RestoreBackup(args[0]); err != nil {
+		destination, err := cmd.Flags().GetString("destination")
+		if err != nil {
+			return err
+		}
+
+		if err := restore.RestoreBackup(args[0], destination); err != nil {
 			return err
 		}
 		return nil
@@ -24,5 +29,6 @@ var restoreCmd = &cobra.Command{
 }
 
 func init() {
+	restoreCmd.Flags().String("destination", "restored-project", "folder to restore your backuped project into")
 	rootCmd.AddCommand(restoreCmd)
 }

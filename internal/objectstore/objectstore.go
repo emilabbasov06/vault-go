@@ -34,5 +34,19 @@ func Put(hash string, data []byte) error {
 }
 
 func Get(hash string) ([]byte, error) {
-	return nil, nil
+	mainDir, err := config.GetMainDir()
+	if err != nil {
+		return nil, err
+	}
+
+	objectFolder := hash[:2]
+	object := hash[2:]
+	objects := filepath.Join(mainDir, "objects")
+
+	data, err := os.ReadFile(filepath.Join(objects, objectFolder, object))
+	if err != nil {
+		return nil, err
+	}
+
+	return data, nil
 }
