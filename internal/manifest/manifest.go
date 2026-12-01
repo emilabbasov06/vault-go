@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 	"uuid"
 	"vault-go/internal/config"
@@ -80,10 +79,67 @@ func (m *Manifest) Save() error {
 	return nil
 }
 
-func Load(path string) (*Manifest, error) {
-	if !strings.Contains(path, "manifest.json") {
-		return nil, fmt.Errorf("'manifest.json' doesn't exist in the provided path")
+func (m *Manifest) Validate() error {
+	seenPaths := make(map[string]FileManifest)
+
+	if m == nil {
+		return fmt.Errorf("manifest is nil")
 	}
 
-	return nil, nil
+	if m.SnapshotID == "" {
+		return fmt.Errorf("snapshot id is not provided")
+	}
+
+	if m.CreatedAt.IsZero() {
+		return fmt.Errorf("manifest created time is zero")
+	}
+
+	for _, file := range m.Files {
+		if file.Path == "" {
+			return fmt.Errorf("file path is empty")
+		}
+
+		if file.Size < 0 {
+			return fmt.Errorf("file size is negative")
+		}
+
+		if _, ok := seenPaths[file.Path]; !ok {
+			seenPaths[file.Path] = file
+		}
+	}
+
+	return nil
+}
+
+func Load(path string) (*Manifest, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+
+	loadedManifest := Manifest{}
+	if err = json.Unmarshal(data, &loadedManifest); err != nil {
+		return nil, err
+	}
+
+	if err = loadedManifest.Validate(); err != nil {
+		return nil, err
+	}
+
+	return &loadedManifest, nil
+}
+
+func CheckSnapshot(snapshotID string) (string, bool) {
+	main, err := config.GetMainDir()
+	if err != nil {
+		return "", false
+	}
+
+	snapshotPath := filepath.Join(main, "snapshots", snapshotID)
+	_, err = os.ReadDir(snapshotPath)
+	if err != nil {
+		return "", false
+	}
+
+	return snapshotPath, true
 }
