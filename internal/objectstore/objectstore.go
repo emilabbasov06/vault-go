@@ -7,15 +7,7 @@ import (
 	"vault-go/internal/config"
 )
 
-type ObjectStore struct {
-	Root string
-}
-
-func NewObjectStore(root string) *ObjectStore {
-	return &ObjectStore{Root: root}
-}
-
-func (o *ObjectStore) Put(hash string, data []byte) error {
+func Put(hash string, data []byte) error {
 	if hash == "" || data == nil {
 		return fmt.Errorf("invalid params, can't store the object")
 	}
@@ -34,9 +26,13 @@ func (o *ObjectStore) Put(hash string, data []byte) error {
 	}
 
 	file := filepath.Join(objects, object)
-	if err = os.WriteFile(file, []byte(""), 0755); err != nil {
+	if err = os.WriteFile(file, data, 0755); err != nil {
 		return err
 	}
 
 	return nil
+}
+
+func Get(hash string) ([]byte, error) {
+	return nil, nil
 }

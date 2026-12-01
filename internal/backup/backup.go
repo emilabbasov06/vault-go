@@ -32,7 +32,6 @@ func BackupProcess(bFolder string) error {
 		return err
 	}
 
-	store := objectstore.NewObjectStore(bFolder)
 	for _, entry := range entries {
 		if entry.IsDir {
 			continue
@@ -46,7 +45,7 @@ func BackupProcess(bFolder string) error {
 		var chunkHashes []string
 		if err = chunker.ChunkProcess(file, 1024*1024, func(chunk *chunker.Chunk) error {
 			hash := hasher.Hash(chunk.Data)
-			if err = store.Put(hash, chunk.Data); err != nil {
+			if err = objectstore.Put(hash, chunk.Data); err != nil {
 				return err
 			}
 

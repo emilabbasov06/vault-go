@@ -2,7 +2,7 @@ package cli
 
 import (
 	"fmt"
-	"vault-go/internal/manifest"
+	"vault-go/internal/restore"
 
 	"github.com/spf13/cobra"
 )
@@ -16,12 +16,9 @@ var restoreCmd = &cobra.Command{
 			return fmt.Errorf("didn't provide version of snapshot")
 		}
 
-		snapshot := args[0]
-		manifest, err := manifest.LoadManifest(snapshot)
-		if err != nil {
+		if err := restore.RestoreBackup(args[0]); err != nil {
 			return err
 		}
-
 		return nil
 	},
 }
